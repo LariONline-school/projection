@@ -1,0 +1,287 @@
+        /* ====================================================================
+           КОЛЬОРИ ІНТЕРФЕЙСУ. Міняйте значення тут.
+           :root — темна тема; html[data-theme="light"] — світла (там лише те, що відрізняється).
+           Кольори 3D-сцени задаються в JS: THEMES, HIGHLIGHT_SMALL, HIGHLIGHT_PLANE.
+           ==================================================================== */
+        :root {
+            /* Фони сторінки та карток */
+            --bg-page: #2B2325;  /* Тло сторінки та полотна (під 3D-сценою) */
+            --bg-panel: #2B2325;  /* Права панель і її шапка. Світла: це видимий колір E4D4C8 з 50% прозорістю поверх кремового фону (так було раніше); чисте E4D4C8 дає трохи темніше */
+            --bg-card: #2B2325;  /* Вікна («Назва та координати», «Керування»), внутрішні картки й кнопки в акордеонах */
+            --bg-modal: #2B2325;  /* Непрозорий фон вікон («Назва та координати», «Керування») */
+            --bg-card-soft: rgba(43,35,37,.8);  /* Напівпрозорі перемикачі «лампа / ліхтарики / стінки» в акордеонах */
+            --bg-secondary: #2C3531;  /* Кнопка «видимість» у списках, коли елемент сховано */
+            --bg-tabs: rgba(44,53,49,.4);  /* Смуга вкладок «Будувати / Сцена / Вигляд / Файл» */
+            --shadow-card: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);  /* Тінь карток-акордеонів */
+
+            /* Акордеон «Створення» і «Товщини й прозорість» (нейтральний) */
+            --acc-neutral-bg: rgba(228,212,200,.1);  /* Фон картки */
+            --acc-neutral-border: rgba(228,212,200,.25);  /* Рамка картки */
+            --acc-neutral-head: transparent;  /* Фон шапки */
+            --acc-neutral-head-hover: rgba(228,212,200,.1);  /* Фон шапки при наведенні */
+
+            /* Акордеон «Джерела світла» (теракотовий) */
+            --acc-terracotta-bg: rgba(193,138,118,.15);  /* Фон картки */
+            --acc-terracotta-border: rgba(193,138,118,.3);  /* Рамка картки */
+            --acc-terracotta-head: transparent;  /* Фон шапки */
+            --acc-terracotta-head-hover: rgba(193,138,118,.1);  /* Фон шапки при наведенні */
+
+            /* Акордеон «Сцена елементів» (темно-зелений) */
+            --acc-deepgreen-bg: rgba(44,53,49,.4);  /* Фон картки */
+            --acc-deepgreen-border: rgba(74,93,78,.4);  /* Рамка картки */
+            --acc-deepgreen-head: transparent;  /* Фон шапки */
+            --acc-deepgreen-head-hover: rgba(44,53,49,.6);  /* Фон шапки при наведенні */
+
+            /* Акордеон «Стінки» (шавлієвий) */
+            --acc-sage-bg: rgba(58,83,66,.25);  /* Фон картки */
+            --acc-sage-border: rgba(74,93,78,.5);  /* Рамка картки */
+            --acc-sage-head: transparent;  /* Фон шапки */
+            --acc-sage-head-hover: rgba(58,83,66,.2);  /* Фон шапки при наведенні */
+
+            /* Акордеон «Файл» (винний) */
+            --acc-wine-bg: rgba(78,32,42,.25);  /* Фон картки */
+            --acc-wine-border: rgba(107,45,56,.5);  /* Рамка картки */
+            --acc-wine-head: transparent;  /* Фон шапки */
+            --acc-wine-head-hover: rgba(78,32,42,.3);  /* Фон шапки при наведенні */
+
+            /* Кнопки, відтінки й наведення */
+            --btn-bg: rgba(58,83,66,.3);  /* Іконки-кнопки (Undo, Redo, «?», тема, «Aa»), «Скасувати» у вікні, вимкнені чипи */
+            --btn-bg-hover: rgba(58,83,66,.4);  /* Наведення на ті самі кнопки. Світла: збігається зі спокоєм (реакції немає, як і було раніше) */
+            --btn-bg-plain: transparent;  /* Кнопки закриття вікон (✕): без фону в темній, світлі в світлій */
+            --tint-green-30: rgba(58,83,66,.3);  /* Поля вводу, рядки списків, дрібні кнопки (м'який зелений відтінок) */
+            --tint-green-40: rgba(58,83,66,.4);  /* Ті самі елементи сильніше; наведення на кнопки */
+            --tint-green-50: rgba(58,83,66,.5);  /* Вибраний рядок елемента у списку */
+            --danger-soft: rgba(122,38,51,.2);  /* Кнопки видалення (стан спокою) */
+            --danger-soft-hover: rgba(122,38,51,.4);  /* Кнопки видалення при наведенні */
+            --hover-strong: #4E202A;  /* Наведення на кнопки та вкладки (темно-винний → світло-бежевий) */
+            --hover-card: #4E202A;  /* Наведення на кнопки з фоном --bg-card (кнопки режимів, файлів). Світла: збігається зі спокоєм, як і було раніше */
+            --hover-soft: rgba(78,32,42,.4);  /* Наведення на неактивну вкладку категорій */
+
+            /* Насичені заливки (однакові в обох темах) */
+            --fill-green: #3A5342;  /* Активні чипи, підказки, плашка режиму, кнопка «Зробити елементом» */
+            --fill-green-light: #4A5D4E;  /* Світліша зелена заливка (перемикачі «вкл», дрібні кнопки) */
+            --fill-green-95: rgba(58,83,66,.95);  /* Капсула стану режиму на полотні */
+            --fill-wine-deep: #4E202A;  /* Активна вкладка, значок у шапці, тост «Скасувати» */
+            --fill-wine-deep-80: rgba(78,32,42,.8);  /* Напівпрозорі винні плашки */
+            --fill-wine: #7E4850;  /* Увімкнений перемикач */
+            --fill-red-80: rgba(122,38,51,.8);  /* Кнопка «Скасувати виділення» */
+            --fill-sage: #8B9B90;  /* Ручка шторки, поділки повзунка «Віддалення» */
+            --fill-terracotta: #C18A76;  /* Теракотові кнопки (текст на них темний) */
+            --hover-green-light: #4A5D4E;  /* Наведення на зелені кнопки */
+            --hover-wine: #6B2D38;  /* Наведення на винні кнопки */
+            --hover-red: #7A2633;  /* Наведення на червоні кнопки */
+            --hover-sage: #8B9B90;  /* Наведення на сіро-зелені кнопки */
+            --toggle-knob: #FFF5EA;  /* Кружечок перемикача */
+            --toggle-knob-border: #E4D4C8;  /* Рамка кружечка перемикача */
+
+            /* Рамки */
+            --border-main: #4A5D4E;  /* Основна рамка кнопок, полів, карток */
+            --border-soft-30: rgba(74,93,78,.3);  /* М'яка рамка внутрішніх блоків */
+            --border-soft-40: rgba(74,93,78,.4);  /* Рамка смуги вкладок */
+            --border-deep: #4E202A;  /* Рамка панелі, вікон, внутрішніх карток */
+            --border-wine: #6B2D38;  /* Рамка значка у шапці */
+            --border-sage: #8B9B90;  /* Рамка зелених кнопок */
+            --border-red: #9A3643;  /* Рамка червоної кнопки */
+            --border-terracotta: #C18A76;  /* Теракотова рамка (рядок ліхтарика, поле у фокусі, тост) */
+            --border-focus: #C18A76;  /* Рамка поля вводу у фокусі. Світла: збігається зі звичайною рамкою (як і було раніше); кільце фокуса видно все одно */
+            --border-terracotta-30: rgba(193,138,118,.3);  /* Рамка перемикача лампи */
+            --border-terracotta-40: rgba(193,138,118,.4);  /* Рамка рядка ліхтарика */
+            --border-active: #C9D6A0;  /* Рамка й кільце активної кнопки */
+
+            /* Текст */
+            --text-main: #FFF5EA;  /* Основний текст */
+            --text-soft: #E4D4C8;  /* Другорядний текст, підписи, назви акордеонів */
+            --text-soft-dim: rgba(228,212,200,.7);  /* Приглушений підпис */
+            --text-accent: #C18A76;  /* Іконки й заголовки-акценти (теракотовий) */
+            --text-sage: #8B9B90;  /* Значення, назва акордеону «Стінки», іконки-акценти */
+            --text-ok: #C9D6A0;  /* Позитивний акцент (текст) */
+            --text-on-terracotta: #2B2325;  /* Темний текст на теракотових кнопках */
+            --text-wine: #6B2D38;  /* Винний текст */
+
+            /* Текст на насичених заливках (змінні тексту всередині заливок) */
+            --on-fill-main: #FFF5EA;  /* Основний текст на зеленій / винній / червоній заливці */
+            --on-fill-soft: #E4D4C8;  /* Другорядний текст на заливці */
+            --on-fill-soft-dim: rgba(228,212,200,.7);  /* Приглушений текст на заливці */
+            --on-fill-accent: #C18A76;  /* Теракотові іконки на заливці */
+            --on-fill-sage: #8B9B90;  /* Сіро-зелені іконки на заливці */
+            --on-fill-ok: #C9D6A0;  /* Позитивний акцент на заливці */
+
+            /* Інше */
+            --accent-sage: #8B9B90;  /* Повзунки (колір підкладки) */
+            --accent-terracotta: #C18A76;  /* Повзунок «Віддалення» */
+            --accent-check: #E4D4C8;  /* Галочки */
+            --scroll-track: rgba(44,53,49,.6);  /* Смуга прокрутки */
+            --scroll-thumb: rgba(126,72,80,.8);  /* Бігунок прокрутки */
+            --scroll-thumb-hover: rgba(107,45,56,1);  /* Бігунок прокрутки при наведенні */
+            --status-ok: #C9D6A0;  /* Повідомлення «Збережено» / «Відкрито» на вкладці «Файл» */
+            --status-error: #E08A8A;  /* Повідомлення про помилку на вкладці «Файл» */
+            --focus-ring: #C9D6A0;  /* Рамка фокуса клавіатури (:focus-visible) */
+
+            /* Перо для запису на екрані */
+            --pen-1: #FFF5EA;  /* Перо 1 (світле) */
+            --pen-2: #C18A76;  /* Перо 2 (теракотове) */
+            --pen-3: #C9D6A0;  /* Перо 3 (світло-зелене) */
+            --pen-4: #E08A8A;  /* Перо 4 (червоне) */
+        }
+        html[data-theme="light"] {
+            color-scheme: light;
+            /* Фони сторінки та карток */
+            --bg-page: #E4D4C8;
+            --bg-panel: #F1E4D9;
+            --bg-card: rgba(228,212,200,.5);
+            --bg-modal: #FFF5EA;
+            --bg-card-soft: rgba(228,212,200,.5);
+            --bg-secondary: rgba(228,212,200,.75);
+            --bg-tabs: rgba(255,245,234,.6);
+            --shadow-card: 0 2px 8px rgba(43,35,37,.12);
+
+            /* Акордеон «Створення» і «Товщини й прозорість» (нейтральний) */
+            --acc-neutral-bg: #FFF5EA;
+            --acc-neutral-border: rgba(126,72,80,.75);
+            --acc-neutral-head: rgba(126,72,80,.2);
+            --acc-neutral-head-hover: rgba(126,72,80,.32);
+
+            /* Акордеон «Джерела світла» (теракотовий) */
+            --acc-terracotta-bg: #FFF5EA;
+            --acc-terracotta-border: rgba(193,138,118,.75);
+            --acc-terracotta-head: rgba(193,138,118,.3);
+            --acc-terracotta-head-hover: rgba(193,138,118,.42);
+
+            /* Акордеон «Сцена елементів» (темно-зелений) */
+            --acc-deepgreen-bg: #FFF5EA;
+            --acc-deepgreen-border: rgba(58,83,66,.75);
+            --acc-deepgreen-head: rgba(58,83,66,.28);
+            --acc-deepgreen-head-hover: rgba(58,83,66,.4);
+
+            /* Акордеон «Стінки» (шавлієвий) */
+            --acc-sage-bg: #FFF5EA;
+            --acc-sage-border: rgba(74,93,78,.75);
+            --acc-sage-head: rgba(74,93,78,.26);
+            --acc-sage-head-hover: rgba(74,93,78,.38);
+
+            /* Акордеон «Файл» (винний) */
+            --acc-wine-bg: #FFF5EA;
+            --acc-wine-border: rgba(122,38,51,.75);
+            --acc-wine-head: rgba(122,38,51,.2);
+            --acc-wine-head-hover: rgba(122,38,51,.32);
+
+            /* Кнопки, відтінки й наведення */
+            --btn-bg: #FFF5EA;
+            --btn-bg-hover: #FFF5EA;
+            --btn-bg-plain: #FFF5EA;
+            --tint-green-30: rgba(139,155,144,.22);
+            --tint-green-40: rgba(139,155,144,.3);
+            --tint-green-50: rgba(139,155,144,.38);
+            --danger-soft: rgba(122,38,51,.1);
+            --danger-soft-hover: rgba(122,38,51,.2);
+            --hover-strong: #E4D4C8;
+            --hover-card: rgba(228,212,200,.5);
+            --hover-soft: rgba(193,138,118,.22);
+
+            /* Рамки */
+            --border-main: rgba(139,155,144,.75);
+            --border-soft-30: rgba(139,155,144,.45);
+            --border-soft-40: rgba(139,155,144,.45);
+            --border-deep: rgba(139,155,144,.6);
+            --border-focus: rgba(139,155,144,.75);
+            --border-active: #3A5342;
+
+            /* Текст */
+            --text-main: #2B2325;
+            --text-soft: #4A5D4E;
+            --text-soft-dim: rgba(74,93,78,.8);
+            --text-accent: #7E4850;
+            --text-sage: #3A5342;
+            --text-ok: #3A5342;
+
+            /* Текст на насичених заливках (змінні тексту всередині заливок) */
+            --on-fill-soft-dim: rgba(228,212,200,.8);
+            --on-fill-sage: #C9D6A0;
+
+            /* Інше */
+            --accent-check: #7E4850;
+            --scroll-track: rgba(255,245,234,.6);
+            --scroll-thumb: rgba(139,155,144,.85);
+            --scroll-thumb-hover: rgba(74,93,78,1);
+            --status-ok: #3A5342;
+            --status-error: #7A2633;
+            --focus-ring: #4E202A;
+
+            /* Перо для запису на екрані */
+            --pen-1: #2B2325;
+            --pen-2: #7A2633;
+            --pen-3: #3A5342;
+            --pen-4: #7E4850;
+        }
+
+        /* Службові правила, що використовують змінні (самі кольори не містять) */
+        html [data-tab] { --tw-shadow: var(--shadow-card); }
+        /* Елементи на насичених заливках: текст і змінні тексту на них завжди світлі (кольори беруться з --on-fill-*) */
+        [class~="bg-[color:var(--fill-green)]"], [class~="bg-[color:var(--fill-green-light)]"], [class~="bg-[color:var(--fill-wine-deep)]"], [class~="bg-[color:var(--fill-wine)]"],
+        [class~="bg-[color:var(--fill-red-80)]"], [class~="bg-[color:var(--fill-green-95)]"], [class~="bg-[color:var(--fill-wine-deep-80)]"],
+        [class~="hover:bg-[color:var(--hover-red)]"]:hover, [class~="hover:bg-[color:var(--hover-wine)]"]:hover, [class~="hover:bg-[color:var(--hover-green-light)]"]:hover {
+            color: var(--on-fill-main);
+            --text-main: var(--on-fill-main); --text-soft: var(--on-fill-soft); --text-soft-dim: var(--on-fill-soft-dim);
+            --text-accent: var(--on-fill-accent); --text-sage: var(--on-fill-sage); --text-ok: var(--on-fill-ok);
+        }
+
+        body { font-family: 'Inter', system-ui, 'Segoe UI', Arial, sans-serif; user-select: none; background-color: var(--bg-page); color: var(--text-main); }
+        .title-font { font-family: 'Comic Neue', 'Comic Sans MS', cursive; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--scroll-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+
+
+
+        /* ---- Адаптивність ---- */
+        html, body { height: 100%; }
+        body { height: 100vh; height: 100dvh; touch-action: manipulation; overscroll-behavior: none; }
+        #canvas-container { min-width: 0; min-height: 0; }
+        #canvas-container canvas:not(#pen-canvas) { display: block; touch-action: none; }
+        #sidebar { overflow: hidden; }
+        @media (min-width: 768px) { #sidebar { width: clamp(17rem, 34vw, 24rem); } }
+        @media (max-width: 767px) {
+            #sidebar { height: var(--sheet-h, 45dvh) !important; transition: height .25s ease; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+            body[data-sheet="min"] #sidebar { --sheet-h: 3.2rem; }
+            body[data-sheet="mid"] #sidebar { --sheet-h: 45dvh; }
+            body[data-sheet="max"] #sidebar { --sheet-h: 80dvh; }
+            #sidebar > div:nth-of-type(1) { padding: .4rem .75rem; }
+            #sidebar > div:nth-of-type(1) p { display: none; }
+            #sidebar > div:nth-of-type(1) h1 { font-size: 1rem; }
+            #sidebar > div:nth-of-type(2) { padding: .5rem .75rem; }
+        }
+        @media (max-height: 520px) and (min-width: 768px) {
+            #sidebar > div:nth-of-type(1), #sidebar > div:nth-of-type(2) { padding: .4rem .75rem; }
+            #sidebar > div:nth-of-type(1) p { display: none; }
+        }
+        @media (pointer: coarse) {
+            #sidebar button { min-height: 40px; }
+            #sidebar input[type=range] { height: 28px; }
+            #sidebar input[type=number], #sidebar input[type=text] { font-size: 16px !important; }
+        }
+        [data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+        /* ---- Крупний інтерфейс: масштабуються панель, вікна, тости й підказки; сцена та 12-пікселні підписи у просторі не змінюються ---- */
+        :root { --ui-zoom: 1; }
+        html[data-ui="125"] { --ui-zoom: 1.25; }
+        html[data-ui="150"] { --ui-zoom: 1.5; }
+        html[data-ui] #sidebar, html[data-ui] #canvas-hint, html[data-ui] #toast, html[data-ui] #undo-toast, html[data-ui] #ui-tip { zoom: var(--ui-zoom); }
+        html[data-ui] #edit-modal > div, html[data-ui] #help-modal > div { zoom: var(--ui-zoom); max-height: calc(90dvh / var(--ui-zoom)); }
+        @media (min-width: 768px) { html[data-ui] #sidebar { max-width: calc(46vw / var(--ui-zoom)); } }
+        @media (max-width: 767px) { html[data-ui] #sidebar { height: calc(var(--sheet-h, 45dvh) / var(--ui-zoom)) !important; } }
+        html button.ui-on, html button.ui-on:hover { background-color: var(--fill-green); border-color: var(--border-sage); color: var(--on-fill-main); }
+        /* ---- Видима рамка фокуса для клавіатури ---- */
+        button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible, a:focus-visible {
+            outline: 2px solid var(--focus-ring) !important; outline-offset: 2px;
+        }
+        /* Режим запису на екрані: лабораторія й панель заморожені */
+        body.pen-mode #sidebar { pointer-events: none; opacity: .55; }
+        #pen-canvas { touch-action: none; }
+        #pen-canvas.hidden { display: none; }
+        /* ====================================================================
+           ПІДВАЛ БІЧНОЇ ПАНЕЛІ: авторські права та зв'язок з автором.
+           Текст змінюйте в index.html (блок #site-footer), пошту — у js/29-contact.js
+           ==================================================================== */
+        #site-footer { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 16px; border-top: 1px solid var(--border-deep); font-size: 11px; line-height: 1.3; color: var(--text-soft); }
+        #site-footer button, #site-footer a { color: var(--text-main); text-decoration: underline; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+        #site-footer button:hover, #site-footer a:hover { text-decoration: none; }

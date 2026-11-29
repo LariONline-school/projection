@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>3D Лабораторія Проєкцій та Тіней</title>
+    <!-- Tailwind CSS -->
+    <script src="libs/tailwind.js"></script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="libs/fontawesome/css/all.min.css">
+    <!-- Google Fonts -->
+    <!-- Three.js and OrbitControls -->
+    <script src="libs/three.min.js"></script>
+    <script src="libs/OrbitControls.js"></script>
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('lab-theme') === 'light' ? 'light' : 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; } try { const u = localStorage.getItem('lab-ui'); if (u === '125' || u === '150') document.documentElement.dataset.ui = u; } catch (e) {}</script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-[color:var(--bg-page)] text-[color:var(--text-main)] h-screen w-screen flex flex-col md:flex-row overflow-hidden">
+
+    <!-- Canvas Container -->
+    <div id="canvas-container" class="relative flex-1 h-full w-full bg-[color:var(--bg-page)] cursor-grab active:cursor-grabbing">
+        <div id="canvas-hint" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-10 max-w-[90%] pointer-events-none px-3 py-1 rounded-full bg-[color:var(--fill-green-95)] text-[color:var(--text-main)] text-xs font-semibold shadow-md truncate"></div>
+        <canvas id="pen-canvas" class="hidden absolute inset-0 w-full h-full z-10"></canvas>
+        <div id="pen-bar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-col gap-1.5 p-2 w-max max-w-[96%] rounded-2xl bg-[color:var(--bg-panel)] border border-[color:var(--border-main)] shadow-lg"><div class="flex flex-wrap items-center gap-2"><button type="button" id="pen-done" data-tip="Повернутися до роботи з лабораторією (клавіша P або Esc)" class="h-10 px-4 rounded-xl flex items-center gap-2 text-sm font-semibold bg-[color:var(--fill-green)] text-[color:var(--text-main)]"><i class="fa-solid fa-check"></i><span>Готово</span></button><span class="w-px h-6 mx-1 bg-[color:var(--fill-sage)]"></span><button type="button" data-pen-color="1" data-tip="Колір пера 1 (клавіша 1); змінює й колір виділеного" aria-label="Колір пера 1" class="w-10 h-10 rounded-full border-2 border-[color:var(--border-main)]" style="background:var(--pen-1)"></button><button type="button" data-pen-color="2" data-tip="Колір пера 2 (клавіша 2); змінює й колір виділеного" aria-label="Колір пера 2" class="w-10 h-10 rounded-full border-2 border-[color:var(--border-main)]" style="background:var(--pen-2)"></button><button type="button" data-pen-color="3" data-tip="Колір пера 3 (клавіша 3); змінює й колір виділеного" aria-label="Колір пера 3" class="w-10 h-10 rounded-full border-2 border-[color:var(--border-main)]" style="background:var(--pen-3)"></button><button type="button" data-pen-color="4" data-tip="Колір пера 4 (клавіша 4); змінює й колір виділеного" aria-label="Колір пера 4" class="w-10 h-10 rounded-full border-2 border-[color:var(--border-main)]" style="background:var(--pen-4)"></button><span class="w-px h-6 mx-1 bg-[color:var(--fill-sage)]"></span><button type="button" data-pen-size="3" data-tip="Тонке перо (клавіша [)" aria-label="Тонке перо (клавіша [)" class="w-10 h-10 rounded-xl flex items-center justify-center hover:bg-[color:var(--tint-green-40)]"><span class="block rounded-full bg-[color:var(--text-main)]" style="width:5px;height:5px"></span></button><button type="button" data-pen-size="6" data-tip="Середнє перо" aria-label="Середнє перо" class="w-10 h-10 rounded-xl flex items-center justify-center hover:bg-[color:var(--tint-green-40)]"><span class="block rounded-full bg-[color:var(--text-main)]" style="width:10px;height:10px"></span></button><button type="button" data-pen-size="12" data-tip="Товсте перо (клавіша ])" aria-label="Товсте перо (клавіша ])" class="w-10 h-10 rounded-xl flex items-center justify-center hover:bg-[color:var(--tint-green-40)]"><span class="block rounded-full bg-[color:var(--text-main)]" style="width:16px;height:16px"></span></button><button type="button" id="pen-clear" data-tip="Стерти все написане (можна скасувати)" class="h-10 px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium hover:bg-[color:var(--tint-green-40)] text-[color:var(--text-main)] ml-auto bg-[color:var(--danger-soft)] hover:bg-[color:var(--danger-soft-hover)]"><i class="fa-solid fa-broom"></i><span>Стерти все</span></button></div><div class="flex flex-wrap items-center justify-center gap-1"><button type="button" id="pen-tool-pen" data-tip="Перо (клавіша B)" class="h-10 px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium hover:bg-[color:var(--tint-green-40)] text-[color:var(--text-main)] "><i class="fa-solid fa-pen"></i><span>Перо</span></button><button type="button" id="pen-eraser" data-tip="Гумка: стирає штрихи, яких торкнулась (клавіша E)" class="h-10 px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium hover:bg-[color:var(--tint-green-40)] text-[color:var(--text-main)] "><i class="fa-solid fa-eraser"></i><span>Гумка</span></button><button type="button" id="pen-select" data-tip="Виділення: клік, рамка, перенесення, масштаб кутовими квадратиками (клавіша V)" class="h-10 px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium hover:bg-[color:var(--tint-green-40)] text-[color:var(--text-main)] "><i class="fa-solid fa-arrow-pointer"></i><span>Виділення</span></button><span class="w-px h-6 mx-1 bg-[color:var(--fill-sage)]"></span><button type="button" id="pen-undo" data-tip="Скасувати (Ctrl+Z)" class="h-10 px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium hover:bg-[color:var(--tint-green-40)] text-[color:var(--text-main)] "><i class="fa-solid fa-rotate-left"></i><span>Назад</span></button><button type="button" id="pen-redo" data-tip="Повторити (Ctrl+Shift+Z)" class="h-10 px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium hover:bg-[color:var(--tint-green-40)] text-[color:var(--text-main)] "><i class="fa-solid fa-rotate-right"></i><span>Вперед</span></button><span class="w-px h-6 mx-1 bg-[color:var(--fill-sage)]"></span><button type="button" id="pen-copy" data-tip="Копіювати виділене (Ctrl+C)" class="h-10 px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium hover:bg-[color:var(--tint-green-40)] text-[color:var(--text-main)] "><i class="fa-solid fa-copy"></i><span>Копіювати</span></button><button type="button" id="pen-paste" data-tip="Вставити (Ctrl+V)" class="h-10 px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium hover:bg-[color:var(--tint-green-40)] text-[color:var(--text-main)] "><i class="fa-solid fa-paste"></i><span>Вставити</span></button><button type="button" id="pen-delete" data-tip="Видалити виділене (Delete)" class="h-10 px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium hover:bg-[color:var(--tint-green-40)] text-[color:var(--text-main)] "><i class="fa-solid fa-trash"></i><span>Видалити</span></button></div></div>
+    </div>
+
+    <!-- UI Sidebar Controls -->
+    <div id="sidebar" class="w-full md:w-96 h-2/5 md:h-full bg-[color:var(--bg-panel)] border-t md:border-t-0 md:border-l border-[color:var(--border-deep)] flex flex-col shadow-2xl z-20">
+        <!-- Ручка панелі: на телефонах панель працює як висувна шторка (натисніть або проведіть вгору/вниз) -->
+        <section id="sheet-handle" class="md:hidden flex items-center gap-3 px-4 py-2 border-b border-[color:var(--border-deep)] select-none cursor-pointer" style="touch-action:none">
+            <span class="w-10 h-1.5 rounded-full bg-[color:var(--fill-sage)] shrink-0"></span>
+            <span id="sheet-title" class="flex-1 text-xs font-semibold truncate text-[color:var(--text-main)]">Панель керування</span>
+            <button id="sheet-cancel" onclick="activateDrawMode(null)" class="hidden px-2.5 py-1 rounded-lg bg-[color:var(--fill-red-80)] text-[color:var(--text-main)] text-xs font-semibold">Скасувати</button>
+            <i id="sheet-icon" class="fa-solid fa-chevron-up text-xs text-[color:var(--text-soft)]"></i>
+        </section>
+
+        <!-- App Title Header -->
+        <div class="px-4 py-2.5 border-b border-[color:var(--border-deep)] bg-[color:var(--bg-panel)] flex items-center">
+            <div class="flex items-center gap-2.5">
+                <div class="p-1.5 bg-[color:var(--fill-wine-deep)] text-[color:var(--text-accent)] rounded-lg border border-[color:var(--border-wine)]">
+                    <i class="fa-solid fa-cube text-lg"></i>
+                </div>
+                <h1 class="title-font text-base font-bold text-[color:var(--text-main)] leading-tight" data-tip="Просторова геометрія та проєкції у кубі">LariONline projection</h1>
+            </div>
+        </div>
+
+        <!-- Панель дій -->
+        <div class="px-4 py-2 border-b border-[color:var(--border-deep)] flex flex-col gap-2">
+            <!-- Ряд 1: назад/вперед ліворуч; підказки та тема праворуч -->
+            <div class="flex items-center justify-between">
+                <div class="flex gap-1.5">
+                    <button onclick="undoAction()" data-tip="Скасувати дію (Ctrl+Z)" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl border border-[color:var(--border-main)] bg-[color:var(--btn-bg)] hover:bg-[color:var(--btn-bg-hover)] text-base transition"><i class="fa-solid fa-rotate-left text-[color:var(--text-accent)]"></i></button>
+                    <button onclick="redoAction()" data-tip="Повторити дію (Ctrl+Y)" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl border border-[color:var(--border-main)] bg-[color:var(--btn-bg)] hover:bg-[color:var(--btn-bg-hover)] text-base transition"><i class="fa-solid fa-rotate-right text-[color:var(--text-accent)]"></i></button>
+                </div>
+                <div class="flex gap-1.5">
+                    <button id="btn-pen" onclick="setPenMode(!penMode)" data-tip="Писати на екрані (клавіша P): зупиняє лабораторію й редагування" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl border border-[color:var(--border-main)] bg-[color:var(--btn-bg)] hover:bg-[color:var(--btn-bg-hover)] text-base transition"><i class="fa-solid fa-pen-nib text-[color:var(--text-accent)]"></i></button>
+                    <button onclick="openHelp()" data-tip="Керування: миша, клавіатура, дотик" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl border border-[color:var(--border-main)] bg-[color:var(--btn-bg)] hover:bg-[color:var(--btn-bg-hover)] text-base transition"><i class="fa-solid fa-circle-question text-[color:var(--text-accent)]"></i></button>
+                    <button id="btn-ui-scale" aria-label="Крупний інтерфейс" onclick="cycleUiScale()" data-tip="Крупний інтерфейс: 125% / 150% / вимкнено" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl border border-[color:var(--border-main)] bg-[color:var(--btn-bg)] hover:bg-[color:var(--btn-bg-hover)] text-base transition"><i id="ui-scale-icon" class="fa-solid fa-text-height text-[color:var(--text-accent)]"></i><span id="ui-scale-label" class="hidden text-xs font-bold"></span></button>
+                    <button onclick="toggleTheme()" data-tip="Світла / темна тема" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl border border-[color:var(--border-main)] bg-[color:var(--btn-bg)] hover:bg-[color:var(--btn-bg-hover)] text-base transition"><i id="theme-icon" class="fa-solid fa-sun text-[color:var(--text-accent)]"></i><span id="theme-label" class="hidden">Світла</span></button>
+                </div>
+            </div>
+            <!-- Ряд 2: режими -->
+            <div class="flex gap-2">
+                <button id="btn-magnet" onclick="toggleMagnet()" data-tip="Притягування до точок і ребер. На комп'ютері його тимчасово вимикає Shift"><i class="fa-solid fa-magnet"></i> Магніт</button>
+                <button id="btn-multi" onclick="toggleMulti()" data-tip="Клік додає елемент до виділення (замість Shift, зручно на телефоні)"><i class="fa-solid fa-object-group"></i> Мультивибір</button>
+            </div>
+            <!-- Ряд 3 (спливний): з'являється, лише коли щось виділено -->
+            <div id="selection-row" class="hidden flex gap-2">
+                <button id="btn-clear-selection" onclick="clearSelection()" class="hidden inline-flex flex-1 justify-center whitespace-nowrap items-center gap-1.5 bg-[color:var(--fill-red-80)] hover:bg-[color:var(--hover-red)] text-[color:var(--text-main)] border border-[color:var(--border-red)] px-3 h-8 rounded-xl text-xs font-semibold shadow-md"><i class="fa-solid fa-xmark"></i> Скасувати виділення</button>
+                <button id="btn-promote-element" onclick="promoteSelectedSubElement()" class="hidden inline-flex flex-1 justify-center whitespace-nowrap items-center gap-1.5 bg-[color:var(--fill-green)] hover:bg-[color:var(--hover-green-light)] text-[color:var(--text-main)] border border-[color:var(--border-sage)] px-3 h-8 rounded-xl text-xs font-semibold shadow-md"><i class="fa-solid fa-plus text-[color:var(--text-soft)]"></i> Зробити елементом</button>
+                <button id="btn-free-move" onclick="toggleFreeMove()" data-tip="Ліхтарик можна виводити за межі лабораторії (на комп'ютері це робить і Shift). Проєкції від нього працюють і ззовні"><i class="fa-solid fa-up-down-left-right"></i> Вільне переміщення</button>
+            </div>
+            <div id="mode-indicator" class="hidden bg-[color:var(--fill-green)] border border-[color:var(--border-main)] text-[color:var(--text-main)] px-3 py-2 rounded-xl text-xs font-semibold shadow-md">
+                <button onclick="activateDrawMode(null)" data-tip="Скасувати (Esc)" class="float-right ml-2 opacity-80 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button><i class="fa-solid fa-pencil mr-1.5 text-[color:var(--text-soft)]"></i> <span id="mode-indicator-text">Режим малювання активний</span>
+            </div>
+        </div>
+
+        <!-- Scrollable Control Accordions -->
+        <div class="p-4 space-y-3 flex-1 overflow-y-auto">
+
+            <!-- Вкладки панелі -->
+            <div id="panel-tabs" class="grid grid-cols-4 gap-1 p-1 bg-[color:var(--bg-tabs)] rounded-2xl border border-[color:var(--border-soft-40)] text-[11px]">
+                <button data-tabbtn="build" onclick="setPanelTab('build')">Будувати</button>
+                <button data-tabbtn="scene" onclick="setPanelTab('scene')">Сцена</button>
+                <button data-tabbtn="view" onclick="setPanelTab('view')">Вигляд</button>
+                <button data-tabbtn="file" onclick="setPanelTab('file')">Файл</button>
+            </div>
+
+            <!-- 3. Dynamic Element Creator -->
+            <div data-tab="build" class="bg-[color:var(--acc-neutral-bg)] rounded-2xl border border-[color:var(--acc-neutral-border)] overflow-hidden shadow-md">
+                <div id="content-acc-creator" class="p-3.5 space-y-3">
+                    <!-- Групи елементів: найпростіші та інші -->
+                    <div class="grid grid-cols-2 gap-1 p-1 bg-[color:var(--bg-card)] rounded-xl border border-[color:var(--border-deep)] text-xs">
+                        <button onclick="setCategoryGroup('basic')" id="grp-basic" class="py-1.5 rounded-lg font-semibold transition">Найпростіші</button>
+                        <button onclick="setCategoryGroup('other')" id="grp-other" class="py-1.5 rounded-lg font-semibold transition">Інші</button>
+                    </div>
+
+                    <!-- Category Tabs -->
+                    <div id="category-tabs" class="grid grid-cols-6 gap-1 p-1 bg-[color:var(--bg-card)] rounded-xl border border-[color:var(--border-deep)] text-xs">
+                        <button onclick="selectCategory('point')" id="tab-point" class="py-1.5 rounded-lg text-[color:var(--text-main)] font-medium transition bg-[color:var(--fill-wine-deep)]">Точка</button>
+                        <button onclick="selectCategory('segment')" id="tab-segment" class="py-1.5 rounded-lg text-[color:var(--text-soft)] hover:text-[color:var(--text-main)] font-medium transition">Відрізок</button>
+                        <button onclick="selectCategory('ray')" id="tab-ray" class="py-1.5 rounded-lg text-[color:var(--text-soft)] hover:text-[color:var(--text-main)] font-medium transition">Промінь</button>
+                        <button onclick="selectCategory('line')" id="tab-line" class="py-1.5 rounded-lg text-[color:var(--text-soft)] hover:text-[color:var(--text-main)] font-medium transition">Пряма</button>
+                        <button onclick="selectCategory('plane')" id="tab-plane" class="py-1.5 rounded-lg text-[color:var(--text-soft)] hover:text-[color:var(--text-main)] font-medium transition">Площина</button>
+                <button onclick="selectCategory('angle')" id="tab-angle" class="py-1.5 rounded-lg text-[color:var(--text-soft)] hover:text-[color:var(--text-main)] font-medium transition">Кут</button>
+                        <button onclick="selectCategory('dihedral')" id="tab-dihedral" class="py-1.5 rounded-lg text-[color:var(--text-soft)] hover:text-[color:var(--text-main)] font-medium transition">Двогранний кут</button>
+                        <button onclick="selectCategory('perpendicular')" id="tab-perpendicular" data-tip="Побудувати перпендикуляр" class="py-1.5 rounded-lg text-[color:var(--text-soft)] hover:text-[color:var(--text-main)] font-medium transition">Перпендикуляр</button>
+                    </div>
+
+                    <!-- Dynamic Action Buttons Area -->
+                    <div id="dynamic-buttons-area" class="grid grid-cols-3 gap-2 text-xs">
+                        <!-- Filled dynamically -->
+                    </div>
+
+                    <!-- Collapsible Exact Coordinates Panel -->
+                    <div id="coords-panel" class="hidden p-3 bg-[color:var(--bg-card)] rounded-xl border border-[color:var(--border-deep)] space-y-2 text-xs transition-all duration-300">
+                        <div id="coords-inputs-container" class="space-y-2">
+                            <!-- Input fields rendered dynamically per category -->
+                        </div>
+                        <button onclick="executeExactCoordinatesCreation()" class="w-full py-2 bg-[color:var(--fill-green)] hover:bg-[color:var(--hover-green-light)] text-[color:var(--text-main)] rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-md">
+                            <i class="fa-solid fa-check"></i> Побудувати за координатами
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1. Combined Flashlights & Ceiling Lamp Block -->
+            <div data-tab="build" class="bg-[color:var(--acc-terracotta-bg)] rounded-2xl border border-[color:var(--acc-terracotta-border)] overflow-hidden shadow-md">
+                <button onclick="toggleAccordion('acc-lights')" class="w-full p-3.5 flex justify-between items-center text-xs font-bold uppercase tracking-wider text-[color:var(--text-accent)] bg-[color:var(--acc-terracotta-head)] hover:bg-[color:var(--acc-terracotta-head-hover)] transition">
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i> Джерела Світла
+                    </span>
+                    <i id="icon-acc-lights" class="fa-solid fa-chevron-down transition-transform duration-300"></i>
+                </button>
+                <div id="content-acc-lights" class="p-3.5 pt-0 space-y-3">
+                    <div class="flex flex-col items-end gap-1">
+                        <button onclick="addFlashlight()" class="px-2.5 py-1 bg-[color:var(--fill-wine)] hover:bg-[color:var(--hover-wine)] text-[color:var(--text-main)] font-semibold rounded-xl text-xs transition flex items-center gap-1 shadow-md">
+                            <i class="fa-solid fa-plus text-[10px]"></i> Ліхтарик
+                        </button>
+                        <span class="text-[11px] text-[color:var(--text-soft)]">Центральна проєкція (точкове джерело)</span>
+                    </div>
+
+                    <!-- Ceiling lamp toggle -->
+                    <div class="flex items-center justify-between bg-[color:var(--bg-card-soft)] p-2.5 rounded-xl border border-[color:var(--border-terracotta-30)]">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-sun text-[color:var(--text-accent)] text-sm"></i>
+                            <div>
+                                <span class="text-xs font-medium text-[color:var(--text-main)] block">Ортогональні проєкції</span>
+                                <span class="text-[11px] text-[color:var(--text-soft)]">Ортогональна проєкція (паралельні промені)</span>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-ceiling-lamp" class="sr-only peer">
+                            <div class="w-11 h-6 bg-[color:var(--fill-green)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[color:var(--toggle-knob)] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[color:var(--toggle-knob)] after:border-[color:var(--toggle-knob-border)] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[color:var(--fill-wine)]"></div>
+                        </label>
+                    </div>
+
+                    <div id="flashlights-list" class="space-y-2 max-h-32 overflow-y-auto pr-1">
+                        <!-- Dynamic Flashlights List -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Elements List -->
+            <div data-tab="scene" class="bg-[color:var(--acc-deepgreen-bg)] rounded-2xl border border-[color:var(--acc-deepgreen-border)] overflow-hidden shadow-md">
+                <div id="content-acc-elements" class="p-3.5 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[11px] text-[color:var(--text-soft)]">Клік додає до виділення</span>
+                        <button onclick="clearAllWithUndo()" class="text-[11px] text-[color:var(--text-accent)] hover:text-[color:var(--text-main)] bg-[color:var(--danger-soft)] px-2 py-0.5 rounded-md transition">Очистити все</button>
+                    </div>
+                    <div id="elements-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                        <!-- Dynamic Elements List -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Cube Walls & Extension Mode -->
+            <div data-tab="view" class="bg-[color:var(--acc-sage-bg)] rounded-2xl border border-[color:var(--acc-sage-border)] overflow-hidden shadow-md">
+                <div class="w-full p-3.5 flex justify-between items-center text-xs font-bold uppercase tracking-wider text-[color:var(--text-sage)] bg-[color:var(--acc-sage-head)]">
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-border-all"></i> Стінки та Нескінченна Площина
+                    </span>
+                </div>
+                <div id="content-acc-walls" class="p-3.5 pt-0 space-y-3">
+                    <div class="p-2.5 bg-[color:var(--bg-card)] rounded-xl border border-[color:var(--border-soft-40)] space-y-2">
+                        <div class="flex justify-between items-center">
+                            <div class="flex justify-between text-[11px] text-[color:var(--text-soft)] flex-1">
+                                <span class="font-semibold text-[color:var(--text-sage)]"><i class="fa-solid fa-magnifying-glass mr-1"></i> Масштаб камери:</span>
+                                <span id="zoom-val" class="text-[10px] font-mono text-[color:var(--text-sage)]">50%</span>
+                            </div>
+                            <button onclick="toggleInsideRoomView()" id="btn-inside-view" class="ml-2 px-2.5 py-1.5 bg-[color:var(--fill-green-light)] hover:bg-[color:var(--hover-sage)] text-[color:var(--text-main)] text-[11px] font-semibold rounded-lg transition shadow flex items-center gap-1">
+                                <i class="fa-solid fa-person-walking"></i> <span id="btn-inside-text">В лабораторію</span>
+                            </button>
+                        </div>
+                        <input type="range" id="camera-zoom" min="0" max="100" step="0.5" value="50" class="w-full accent-[color:var(--accent-sage)] cursor-pointer">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="flex items-center justify-between bg-[color:var(--bg-card-soft)] p-2 rounded-xl border border-[color:var(--border-soft-30)]">
+                            <label class="flex items-center gap-2 cursor-pointer text-[color:var(--text-main)]">
+                                <input type="checkbox" id="wall-floor" checked class="accent-[color:var(--accent-sage)] rounded">
+                                <span>Підлога</span>
+                            </label>
+                            <button onclick="toggleInfiniteWall('floor')" id="btn-inf-floor" data-tip="Розширити до нескінченної площини" class="px-1.5 py-0.5 rounded bg-[color:var(--fill-green-light)] text-[color:var(--text-main)] hover:bg-[color:var(--hover-sage)] text-[10px] font-mono transition">∞</button>
+                        </div>
+                        <div class="flex items-center justify-between bg-[color:var(--bg-card-soft)] p-2 rounded-xl border border-[color:var(--border-soft-30)]">
+                            <label class="flex items-center gap-2 cursor-pointer text-[color:var(--text-main)]">
+                                <input type="checkbox" id="wall-ceiling" checked class="accent-[color:var(--accent-sage)] rounded">
+                                <span>Стеля</span>
+                            </label>
+                            <button onclick="toggleInfiniteWall('ceiling')" id="btn-inf-ceiling" data-tip="Розширити до нескінченної площини" class="px-1.5 py-0.5 rounded bg-[color:var(--fill-green-light)] text-[color:var(--text-main)] hover:bg-[color:var(--hover-sage)] text-[10px] font-mono transition">∞</button>
+                        </div>
+                        <div class="flex items-center justify-between bg-[color:var(--bg-card-soft)] p-2 rounded-xl border border-[color:var(--border-soft-30)]">
+                            <label class="flex items-center gap-2 cursor-pointer text-[color:var(--text-main)]">
+                                <input type="checkbox" id="wall-back" checked class="accent-[color:var(--accent-sage)] rounded">
+                                <span>Задня</span>
+                            </label>
+                            <button onclick="toggleInfiniteWall('back')" id="btn-inf-back" data-tip="Розширити до нескінченної площини" class="px-1.5 py-0.5 rounded bg-[color:var(--fill-green-light)] text-[color:var(--text-main)] hover:bg-[color:var(--hover-sage)] text-[10px] font-mono transition">∞</button>
+                        </div>
+                        <div class="flex items-center justify-between bg-[color:var(--bg-card-soft)] p-2 rounded-xl border border-[color:var(--border-soft-30)]">
+                            <label class="flex items-center gap-2 cursor-pointer text-[color:var(--text-main)]">
+                                <input type="checkbox" id="wall-front" checked class="accent-[color:var(--accent-sage)] rounded">
+                                <span>Передня</span>
+                            </label>
+                            <button onclick="toggleInfiniteWall('front')" id="btn-inf-front" data-tip="Розширити до нескінченної площини" class="px-1.5 py-0.5 rounded bg-[color:var(--fill-green-light)] text-[color:var(--text-main)] hover:bg-[color:var(--hover-sage)] text-[10px] font-mono transition">∞</button>
+                        </div>
+                        <div class="flex items-center justify-between bg-[color:var(--bg-card-soft)] p-2 rounded-xl border border-[color:var(--border-soft-30)]">
+                            <label class="flex items-center gap-2 cursor-pointer text-[color:var(--text-main)]">
+                                <input type="checkbox" id="wall-left" checked class="accent-[color:var(--accent-sage)] rounded">
+                                <span>Ліва</span>
+                            </label>
+                            <button onclick="toggleInfiniteWall('left')" id="btn-inf-left" data-tip="Розширити до нескінченної площини" class="px-1.5 py-0.5 rounded bg-[color:var(--fill-green-light)] text-[color:var(--text-main)] hover:bg-[color:var(--hover-sage)] text-[10px] font-mono transition">∞</button>
+                        </div>
+                        <div class="flex items-center justify-between bg-[color:var(--bg-card-soft)] p-2 rounded-xl border border-[color:var(--border-soft-30)]">
+                            <label class="flex items-center gap-2 cursor-pointer text-[color:var(--text-main)]">
+                                <input type="checkbox" id="wall-right" checked class="accent-[color:var(--accent-sage)] rounded">
+                                <span>Права</span>
+                            </label>
+                            <button onclick="toggleInfiniteWall('right')" id="btn-inf-right" data-tip="Розширити до нескінченної площини" class="px-1.5 py-0.5 rounded bg-[color:var(--fill-green-light)] text-[color:var(--text-main)] hover:bg-[color:var(--hover-sage)] text-[10px] font-mono transition">∞</button>
+                        </div>
+                        <div class="col-span-2 flex items-center justify-between bg-[color:var(--bg-card-soft)] p-2 rounded-xl border border-[color:var(--border-soft-30)]">
+                            <label class="flex items-center gap-2 cursor-pointer text-[color:var(--text-main)]">
+                                <input type="checkbox" id="toggle-axes" class="accent-[color:var(--accent-sage)] rounded">
+                                <span>Осі координат</span>
+                            </label>
+                            <span class="text-[11px] text-[color:var(--text-soft)]">x, y: −4…4 · z: 0…8</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Товщини й прозорість (згорнуто за замовчуванням) -->
+            <div data-tab="view" class="bg-[color:var(--acc-neutral-bg)] rounded-2xl border border-[color:var(--acc-neutral-border)] overflow-hidden shadow-md">
+                <div class="w-full p-3.5 flex justify-between items-center text-xs font-bold uppercase tracking-wider text-[color:var(--text-soft)] bg-[color:var(--acc-neutral-head)]">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-sliders"></i> Товщини й прозорість</span>
+                </div>
+                <div id="content-acc-style" class="p-3.5 pt-0 space-y-3">
+
+                    <div class="space-y-2 pt-1">
+                        <div>
+                            <div class="flex justify-between text-[11px] text-[color:var(--text-soft)] mb-0.5">
+                                <span>Прозорість стінок:</span>
+                                <span id="wall-opacity-val" class="text-[10px] font-mono text-[color:var(--text-sage)]">40%</span>
+                            </div>
+                            <input type="range" id="wall-opacity" min="0.05" max="0.9" step="0.05" value="0.4" class="w-full accent-[color:var(--accent-sage)] cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] text-[color:var(--text-soft)] mb-0.5">
+                                <span>Прозорість сітки:</span>
+                                <span id="grid-opacity-val" class="text-[10px] font-mono text-[color:var(--text-sage)]">70%</span>
+                            </div>
+                            <input type="range" id="grid-opacity" min="0.05" max="1.0" step="0.05" value="0.7" class="w-full accent-[color:var(--accent-sage)] cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Thickness Controls -->
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="p-2 bg-[color:var(--bg-card)] rounded-xl border border-[color:var(--border-deep)]">
+                            <div class="flex justify-between text-[11px] text-[color:var(--text-soft)] mb-1">
+                                <span>Розмір точок:</span>
+                                <span id="point-size-val" class="text-[10px] font-mono text-[color:var(--text-sage)]">50%</span>
+                            </div>
+                            <input type="range" id="size-point-slider" min="0.2" max="2.0" step="0.05" value="0.5" class="w-full accent-[color:var(--accent-sage)] cursor-pointer">
+                        </div>
+                        <div class="p-2 bg-[color:var(--bg-card)] rounded-xl border border-[color:var(--border-deep)]">
+                            <div class="flex justify-between text-[11px] text-[color:var(--text-soft)] mb-1">
+                                <span>Товщина відрізка:</span>
+                                <span id="segment-thickness-val" class="text-[10px] font-mono text-[color:var(--text-accent)]">40%</span>
+                            </div>
+                            <input type="range" id="size-segment-slider" min="0.05" max="2.5" step="0.05" value="0.4" class="w-full accent-[color:var(--accent-terracotta)] cursor-pointer">
+                        </div>
+                        <div class="p-2 bg-[color:var(--bg-card)] rounded-xl border border-[color:var(--border-deep)]">
+                            <div class="flex justify-between text-[11px] text-[color:var(--text-soft)] mb-1">
+                                <span>Товщина прямої:</span>
+                                <span id="line-thickness-val" class="text-[10px] font-mono text-[color:var(--text-soft)]">40%</span>
+                            </div>
+                            <input type="range" id="size-line-slider" min="0.05" max="2.5" step="0.05" value="0.4" class="w-full accent-[color:var(--accent-check)] cursor-pointer">
+                        </div>
+                        <div class="p-2 bg-[color:var(--bg-card)] rounded-xl border border-[color:var(--border-deep)]">
+                            <div class="flex justify-between text-[11px] text-[color:var(--text-soft)] mb-1">
+                                <span>Товщина проєкцій:</span>
+                                <span id="projection-thickness-val" class="text-[10px] font-mono text-[color:var(--text-sage)]">35%</span>
+                            </div>
+                            <input type="range" id="size-projection-slider" min="0.05" max="2.5" step="0.05" value="0.35" class="w-full accent-[color:var(--accent-sage)] cursor-pointer">
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <!-- 5. Save / export / import -->
+            <div data-tab="file" class="bg-[color:var(--acc-wine-bg)] rounded-2xl border border-[color:var(--acc-wine-border)] overflow-hidden shadow-md">
+                <div id="content-acc-file" class="p-3.5 space-y-2">
+                    <div class="grid grid-cols-2 gap-2 text-[11px]">
+                        <button onclick="downloadProject()" class="p-2 rounded-xl bg-[color:var(--bg-card)] hover:bg-[color:var(--hover-card)] border border-[color:var(--border-deep)] text-[color:var(--text-main)] font-semibold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-floppy-disk text-[color:var(--text-soft)]"></i> Зберегти
+                        </button>
+                        <button onclick="document.getElementById('file-import').click()" class="p-2 rounded-xl bg-[color:var(--bg-card)] hover:bg-[color:var(--hover-card)] border border-[color:var(--border-deep)] text-[color:var(--text-main)] font-semibold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-upload text-[color:var(--text-soft)]"></i> Відкрити
+                        </button>
+                        <button onclick="exportOBJ()" class="p-2 rounded-xl bg-[color:var(--bg-card)] hover:bg-[color:var(--hover-card)] border border-[color:var(--border-deep)] text-[color:var(--text-main)] font-semibold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-cube text-[color:var(--text-accent)]"></i> Експорт OBJ
+                        </button>
+                        <button onclick="downloadViewer()" class="p-2 rounded-xl bg-[color:var(--bg-card)] hover:bg-[color:var(--hover-card)] border border-[color:var(--border-deep)] text-[color:var(--text-main)] font-semibold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-eye text-[color:var(--text-sage)]"></i> Лише перегляд
+                        </button>
+                    </div>
+                    <input id="file-import" type="file" accept=".json,.obj,application/json" class="hidden" onchange="onImportFile(event)">
+                    <p class="text-xs leading-snug text-[color:var(--text-soft)]">Збережений проєкт і OBJ з цієї лабораторії відкриваються назад для редагування. «Лише перегляд» — окрема сторінка, де сцену можна тільки крутити.</p>
+                    <p id="file-status" class="text-xs text-[color:var(--text-ok)] min-h-[1rem]"></p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ======================================================================
+             ПІДВАЛ ПАНЕЛІ: авторські права та зв'язок з автором
+             Ім'я автора і рік міняйте в рядку нижче (там, де «LariONline school»).
+             Пошту вписуйте в js/29-contact.js (не тут).
+             ====================================================================== -->
+        <footer id="site-footer">
+            <span>© 2026 LariONline school</span>
+            <button id="contact-btn" type="button">Написати автору</button>
+        </footer>
+    </div>
+
+    <!-- Application Script -->
+    <script src="js/01-state.js"></script>
+    <script src="js/02-camera.js"></script>
+    <script src="js/03-history-selection.js"></script>
+    <script src="js/04-scene-setup.js"></script>
+    <script src="js/05-theme-settings.js"></script>
+    <script src="js/06-lights-walls.js"></script>
+    <script src="js/07-planes-geometry.js"></script>
+    <script src="js/08-projections.js"></script>
+    <script src="js/09-intersections.js"></script>
+    <script src="js/10-render-helpers.js"></script>
+    <script src="js/11-shadows.js"></script>
+    <script src="js/12-element-spans.js"></script>
+    <script src="js/13-ui-panels.js"></script>
+    <script src="js/14-pointer-input.js"></script>
+    <script src="js/15-elements-list.js"></script>
+    <script src="js/16-elements-create.js"></script>
+    <script src="js/17-drawing-helpers.js"></script>
+    <script src="js/18-elements-planes.js"></script>
+    <script src="js/19-names-labels.js"></script>
+    <script src="js/20-edit-element.js"></script>
+    <script src="js/21-clipboard-a11y.js"></script>
+    <script src="js/22-angles.js"></script>
+    <script src="js/23-lab-frame.js"></script>
+    <script src="js/24-pen.js"></script>
+    <script src="js/25-dihedral.js"></script>
+    <script src="js/26-responsive.js"></script>
+    <script src="js/27-help-files.js"></script>
+    <script src="js/28-main.js"></script>
+    <script src="js/29-contact.js"></script>
+</body>
+</html>
